@@ -86,13 +86,37 @@ Copy from `assets/`, skipping or diffing anything that already exists:
 | `src/server/init.server.luau`, `src/client/init.client.luau`, `src/shared/Constants.luau` | Nothing |
 | `AGENTS.md` | `GAME_ONE_LINER` with the user's description |
 | `CLAUDE.md` | Nothing (it imports `AGENTS.md`) |
-| `docs/architecture.md` | The decisions and engine settings tables |
+| `docs/architecture.md` | The decisions and engine settings tables. With the docs skills installed, split it instead (see [Docs layout](#docs-layout)) |
 | `.vscode/` | Only if the user uses VS Code |
 | `.github/workflows/check.yml` | Only if a technical user accepted CI |
 
 Make the scripts executable with `chmod +x scripts/*.sh`, and with Git also `git add scripts && git update-index --chmod=+x scripts/*.sh` (Windows doesn't record the executable bit otherwise, and CI would fail).
 
 Keep `AGENTS.md` short: only what nearly every agent needs on every task, plus the hard rules. Technical detail belongs in `docs/`.
+
+#### Docs layout
+
+Check whether the `docs-rebuild` and `docs-upkeep` skills are installed (they're in your skill list, or in `.agents/skills/`, `.claude/skills/` or the user's global skills folder). Don't install them just for this. In an existing repo that already has a `docs/` folder, keep its layout and only add what's missing.
+
+**Not installed:** copy `assets/docs/architecture.md` as is. "The decisions file" in this skill and its references means `docs/architecture.md`.
+
+**Installed:** use their conventions, as `docs-rebuild` describes them, and read its `SKILL.md` and templates first. Split the asset into short topic files, each starting with `# Title`, a blank line, then `Verified: <today> · Covers: <paths>`:
+
+| File | Takes from `assets/docs/architecture.md` | Covers |
+| :--- | :--- | :--- |
+| `docs/overview/architecture.md` | Layout, Boundaries, Packages | `default.project.json`, `src/`, `wally.toml` |
+| `docs/overview/decisions.md` | Decisions, Engine settings, the "new code uses" line | (no `Covers`: these live in Studio, not in files) |
+| `docs/dev/setup.md` | Tools, Commands | `rokit.toml`, `scripts/` |
+| `docs/WRITING.md` | `docs-rebuild`'s writing template, with `./scripts/check.sh` as the check command | `scripts/docs-check.py` |
+| `docs/README.md` | `docs-rebuild`'s index template, listing the files above | (no `Covers`) |
+
+Then:
+
+- Copy `docs-rebuild`'s `scripts/docs-check.py` to `scripts/docs-check.py`. Set `MAX_TOTAL_LINES` and `MAX_TOTAL_WORDS` to 500 and 5000; raise them later only with the owner's agreement.
+- Add it to the end of `scripts/check.sh`, before the final echo, guarded so a machine without Python still passes: `if command -v python3 >/dev/null; then echo "==> Checking docs"; python3 scripts/docs-check.py; else echo "==> Skipping docs check (no python3)"; fi`. CI runners have Python, so CI always runs it.
+- In `AGENTS.md`, point to `docs/README.md` instead of `docs/architecture.md` (rule 5 points to `docs/overview/decisions.md`), and add one rule: "When you touch `docs/`, follow `docs/WRITING.md`. When you change documented behaviour, update or delete the doc in the same commit."
+- "The decisions file" in this skill and its references means `docs/overview/decisions.md`.
+- Run `./scripts/check.sh` in step 8 as usual; it now checks the docs too.
 
 Don't copy `references/rojo-supervisor.sh` by default. It's a Linux and tmux reference. Offer it only if the user wants agents to manage Rojo in the background, and adapt it to their machine first.
 

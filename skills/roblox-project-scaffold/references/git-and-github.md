@@ -2,7 +2,7 @@
 
 ## For a non-technical user: make the case
 
-Try hard to convince them, once and clearly. If they still say no, accept it, record "no version control" in `docs/architecture.md`, and don't bring it up again unless you are about to do something risky (a large refactor, deleting files).
+Try hard to convince them, once and clearly. If they still say no, accept it, record "no version control" in the decisions file (SKILL.md step 5), and don't bring it up again unless you are about to do something risky (a large refactor, deleting files).
 
 Template for the pitch (keep it to about three sentences):
 

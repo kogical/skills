@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/branding/banners/svg/roblox-skills-banner-links.svg" alt="Roblox Skills: agent skills for building Roblox games" width="100%">
+  <img src="docs/branding/banners/svg/kogical-skills-banner-links.svg" alt="Kogical Skills: agent skills for Roblox games and codebases" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://agentskills.io">Agent Skills</a> that teach Claude Code, Codex, Cursor and other coding agents how Roblox works in 2026.
+  <a href="https://agentskills.io">Agent Skills</a> that teach Claude Code, Codex, Cursor and other coding agents how Roblox works in 2026, plus skills that keep any repo's docs short and true.
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 Ask a coding agent for a Roblox feature and you get code from its training data: `wait()` and `spawn()`, movement through `Humanoid.WalkSpeed`, hand-rolled `RemoteEvent`s, Fusion 0.2 syntax, `TextScaled` on every label, and menus a gamepad can't reach.
 
-With Roblox Skills installed, the same agent writes strict, current Luau. It reaches for the Character Controller Library, the Input Action System, the Audio API and Server Authority where they fit. It avoids the UI bugs that only show up on phones and consoles, and it screenshots its own UI in Studio before calling the work done.
+With these skills installed, the same agent writes strict, current Luau. It reaches for the Character Controller Library, the Input Action System, the Audio API and Server Authority where they fit. It avoids the UI bugs that only show up on phones and consoles, and it screenshots its own UI in Studio before calling the work done.
 
 Engine facts were last checked against the Creator Hub docs in December 2026.
 
@@ -26,19 +26,19 @@ Engine facts were last checked against the Creator Hub docs in December 2026.
 
 ```bash
 # Pick skills interactively
-npx skills add kogical/roblox-skills
+npx skills add kogical/skills
 
 # Install everything
-npx skills add kogical/roblox-skills --skill '*'
+npx skills add kogical/skills --skill '*'
 
 # Install specific skills
-npx skills add kogical/roblox-skills --skill roblox-modern-luau roblox-ui-guidelines
+npx skills add kogical/skills --skill roblox-modern-luau roblox-ui-guidelines
 
 # List the skills without installing
-npx skills add kogical/roblox-skills --list
+npx skills add kogical/skills --list
 
 # Install for your user instead of the current project
-npx skills add kogical/roblox-skills -g
+npx skills add kogical/skills -g
 ```
 
 You can also copy any folder from [`skills/`](skills) into your agent's skills directory, such as `.claude/skills/` or `.agents/skills/`.
@@ -48,14 +48,14 @@ You can also copy any folder from [`skills/`](skills) into your agent's skills d
 Skills run with your agent's full permissions, so it's worth a review before you install them. Paste this into your coding agent from wherever you plan to use the skills: an existing game, an empty folder for a new one, or any other project.
 
 ```text
-I found agent skills for Roblox development and want your opinion before we install anything:
-https://github.com/kogical/roblox-skills
+I found agent skills for Roblox development and project docs, and want your opinion before we install anything:
+https://github.com/kogical/skills
 
 1. Read the README and every skill, including references/ and assets/. Clone the repo to a temp directory outside this folder, or read it on GitHub.
 2. Work out what this folder is: an existing Roblox project (note its tooling, libraries, AGENTS.md, CLAUDE.md and installed skills), an empty folder for a new game (say whether roblox-project-scaffold should run first), or something else (ask me before recommending anything).
 3. Give each skill one line: fits, overlaps, clashes, or not needed yet.
 4. Flag anything wrong, outdated or unsafe, quoting the lines. Review it like a stranger's pull request.
-5. Recommend all, some or none, with the exact `npx skills add kogical/roblox-skills --skill ...` command (add -g for all my projects).
+5. Recommend all, some or none, with the exact `npx skills add kogical/skills --skill ...` command (add -g for all my projects).
 
 Don't change anything in this folder yet. I'll decide after your report.
 
@@ -77,6 +77,8 @@ When the project has no preference, the defaults are `--!strict` Luau with the N
 
 ## Skills
 
+### Roblox
+
 | Skill | Use it for |
 | :--- | :--- |
 | [`roblox-project-scaffold`](skills/roblox-project-scaffold/SKILL.md) | One-time, opinionated setup of a new game repo, run as a short wizard: Rokit, Rojo, Wally, strict Luau, lint and check scripts, agent docs and Git. Never overrides tools you already chose. |
@@ -92,6 +94,15 @@ When the project has no preference, the defaults are `--!strict` Luau with the N
 | [`roblox-ui-guidelines`](skills/roblox-ui-guidelines/SKILL.md) | Roblox UI engine pitfalls: scaling, `TextScaled`, `CanvasGroup`, safe insets, motion timing, accessibility settings and cross-platform input. Works with any UI framework. |
 | [`roblox-ui-iteration`](skills/roblox-ui-iteration/SKILL.md) | The build, screenshot, critique and fix loop, scaled to the size of the change: UI modes, a device matrix, stress cases and a P0 to P3 audit format. |
 | [`roblox-rojo`](skills/roblox-rojo/SKILL.md) | Working in a Rojo project: running `rojo serve` without blocking, when to wait for Studio, checking sync before playtests, and using the Studio MCP server. |
+
+### Docs
+
+These work in any repo, Roblox or not.
+
+| Skill | Use it for |
+| :--- | :--- |
+| [`docs-rebuild`](skills/docs-rebuild/SKILL.md) | Rebuilding sprawling or stale docs, or writing them for the first time: short topic files with a "Verified · Covers" header, an index, a writing guide, a `docs-check` script for CI, and a minimal `AGENTS.md`. |
+| [`docs-upkeep`](skills/docs-upkeep/SKILL.md) | Keeping those docs true as the code changes: finding the docs a change affects, updating them in the same commit, and re-verifying docs that `docs-check` flags as stale. |
 
 Each skill stands alone. Some refer to others by name (`roblox-fusion-ui` points to the two `roblox-ui-*` skills, for example), so they work best installed together.
 
@@ -111,6 +122,8 @@ You don't name the skills. The agent loads the matching ones from what you ask:
 | "Build a shop menu in Fusion and check it on mobile and console." | `roblox-fusion-ui`, `roblox-ui-guidelines`, `roblox-ui-iteration` |
 | "The HUD text is blurry and sometimes disappears on my phone." | `roblox-ui-guidelines` |
 | "My changes aren't showing up in Studio." | `roblox-rojo` |
+| "Our docs folder is a mess. Rebuild it so agents can use it." | `docs-rebuild` |
+| "I changed the save system. Are the docs still right?" | `docs-upkeep` |
 
 ## Libraries the skills assume
 

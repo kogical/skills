@@ -1,4 +1,4 @@
-/* Roblox Skills brand tokens. oklab is canonical, hex is the sRGB equivalent. */
+/* Kogical Skills brand tokens. oklab is canonical, hex is the sRGB equivalent. */
 :root {
   --rs-soot: oklab(0.1684 0.0059 0.0040);           /* #120e0d  background, icon field */
   --rs-char: oklab(0.2124 0.0097 0.0071);           /* #1e1715  baseplate, raised panels */
