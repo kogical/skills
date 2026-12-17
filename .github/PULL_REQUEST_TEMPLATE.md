@@ -8,11 +8,12 @@
 
 ## Checklist
 
-See [CONTRIBUTING.md](https://github.com/kogical/roblox-skills/blob/main/CONTRIBUTING.md) for details.
+See [CONTRIBUTING.md](https://github.com/kogical/skills/blob/main/CONTRIBUTING.md) for details.
 
-- [ ] Engine claims link to the current Creator Hub docs
+- [ ] Roblox engine claims link to the current Creator Hub docs
 - [ ] Each touched `SKILL.md` is under 500 lines
 - [ ] Frontmatter `name` matches the folder name
 - [ ] The `description` says what the skill covers and when to use it
+- [ ] Changed files under `scripts/` were run against a real repo
 - [ ] Changed `.luau` examples type-check under `luau-lsp` (`LuauSolverV2`) and pass `selene` and `stylua`
 - [ ] New or renamed skills are listed in the README's skill table and the issue template dropdown

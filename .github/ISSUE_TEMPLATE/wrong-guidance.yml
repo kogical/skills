@@ -14,6 +14,8 @@ body:
       description: Pick every skill involved.
       multiple: true
       options:
+        - docs-rebuild
+        - docs-upkeep
         - roblox-audio
         - roblox-blink
         - roblox-character-controller
