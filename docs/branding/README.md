@@ -14,7 +14,7 @@ Kogical Skills is a set of Agent Skills for coding agents, published under Kogic
 
 ## Banners
 1280×400, flat vector: a small build on a studded baseplate, with one brick hovering above its slot. The slot is drawn as a dashed amber outline, with drop guides showing where the brick will land. The agent is shown in the middle of placing it.
-- `banners/svg/kogical-skills-banner-links.svg`: tagline plus GitHub and natix.dev links. For the README and the website.
+- `banners/svg/kogical-skills-banner-links.svg`: tagline plus GitHub and kogical.com links. For the README and the website.
 - `banners/svg/kogical-skills-banner-roblox.svg`: tagline, no links or URLs. For Roblox (DevForum, groups), where off-platform links aren't allowed.
 - `banners/svg/kogical-skills-banner-clean.svg`: wordmark only, no tagline or links.
 - Raster exports are not committed; render them from the SVGs at the size you need.
