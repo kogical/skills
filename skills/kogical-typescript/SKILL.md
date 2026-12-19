@@ -204,7 +204,19 @@ The skill moves projects onto Bun, but only with the user's go-ahead:
 3. **Wait for approval** of the whole plan. The user may approve only part of it.
 4. **Bump the pin first**, if the project pins a Bun older than 1.5: `packageManager`, `@types/bun`, and any version in CI. Run every check on the new version before swapping tools.
 5. **One tool per commit.** Swap one tool, remove its packages, update the recipes or scripts, CI and docs, then run every check. Commit, then move to the next tool. For example, from oxlint: `bunx oxlint --deny-warnings` becomes `bun lint --max-warnings=0`, and `oxlint` and `oxlint-tsgolint` come out of `package.json`.
-6. **Keep the project's settings.** `bun lint` reads `.oxlintrc.json`, `oxlint.config.ts`, `eslint.config.*` and `.eslintrc.*` as they are (an oxlint `"options": { "typeAware": true }` carries over), and `bun fmt` reads Prettier and oxfmt configs. A migration changes the tools, not the rules or the style. Moving the config into `bunfig.toml`, or to this skill's defaults, is a separate change to offer afterwards.
+6. **Move the config into `bunfig.toml`, keeping the rules.** Lint and format settings live in `bunfig.toml`, not in `.oxlintrc.json`, `eslint.config.*`, `.prettierrc` or `.oxfmtrc.json`. There is no converter, so translate by hand, then delete the old file:
+
+   | Old config | `bunfig.toml` |
+   | :--- | :--- |
+   | `"plugins": ["import", "node", "promise"]` (built-in plugins) | `[lint]` `plugins = ["import", "node", "promise"]` (unicorn, typescript and oxc are on by default) |
+   | `"options": { "typeAware": true }` | `[lint]` `typeAware = true` |
+   | `"categories": { "correctness": "error" }` | `[lint.categories]` `correctness = "error"` |
+   | `"rules": { "eqeqeq": ["error", "smart"] }` | `[lint.rules]` `eqeqeq = ["error", "smart"]` |
+   | `"ignorePatterns": [...]` | `[lint]` `ignorePatterns = [...]` |
+   | `"overrides": [...]` | `[[lint.overrides]]` with `files` and `rules` |
+   | Prettier or oxfmt options | `[fmt]`, same option names |
+
+   Prove nothing changed: save `bun lint --print-config <a source file>` before, translate, and print it again. Compare the effective rules; Bun lists `bunfig.toml` rules as an override for `**/*`, so merge that override into `rules` before comparing. Then `bun lint` and `bun fmt --check` must report what they did before. A migration changes where the settings live, not the rules or the style. Moving to this skill's defaults is a separate change to offer afterwards.
 7. **Stop and ask** when the output changes: new lint errors, files `bun fmt` would reformat, type errors `tsc` didn't report, or tests that fail under `bun test`. Don't bulk-fix or reformat the whole codebase without a yes.
 
 Once the toolchain is done, offer to bring the tsconfig and lint rules up to the [new-project](#new-projects) defaults, and to replace npm packages with Bun built-ins. Ask for each one separately.

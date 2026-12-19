@@ -8,16 +8,29 @@ Bun 1.5 turned Bun into the whole toolchain: besides the runtime, package manage
 
 A linter built into Bun, with 1,048 rules (`bun lint --rules` lists them), grouped by plugin: ESLint, typescript-eslint, unicorn, React, Vitest and more. With no config it runs the recommended rules of ESLint and typescript-eslint, plus a few for `bun:test`.
 
-- **Config.** It reads existing `eslint.config.*`, `.eslintrc.*`, `.oxlintrc.json` and `oxlint.config.ts`. In new projects, configure it in `bunfig.toml` instead (`bun lint --init` adds the section):
+- **Config.** It reads existing `eslint.config.*`, `.eslintrc.*`, `.oxlintrc.json` and `oxlint.config.ts`, but Kogical projects keep the config in `bunfig.toml` (`bun lint --init` adds the section, unless an oxlint config exists). The `[lint]` keys:
 
   ```toml
   [lint]
-  typeAware = true
+  typeAware = true                      # type-aware rules; typeCheck = true also reports type errors
+  plugins = ["import", "node", "promise"] # built-in plugins by name, or ESLint plugin packages and paths
+  ignorePatterns = ["vendor/", "**/*.gen.ts"]
+  maxWarnings = 0
 
-  [lint.rules]
+  [lint.categories]                     # correctness, suspicious, pedantic, perf, style, restriction, nursery
+  correctness = "error"
+
+  [lint.rules]                          # "off", "warn", "error", or an array with options; beats categories
   "typescript/no-explicit-any" = "error"
-  "eqeqeq" = ["error", "smart"]
+  eqeqeq = ["error", "smart"]
+  "unicorn/*" = "off"                   # a wildcard can only turn rules off
+
+  [[lint.overrides]]                    # later overrides win, and all of them beat [lint.rules]
+  files = ["scripts/**"]
+  rules = { "no-console" = "off" }
   ```
+
+  Also `settings`, `globals`, `parserOptions` and `tsconfig`. An unknown key or rule name exits with code 2. `bun lint --print-config <file>` prints the resolved config.
 
 - **Flags.** `--fix` (skips fixes that change behavior or drop comments), `--type-aware`, `--staged`, `--changed[=<branch>]`, `--rule '<rule>: <level>'`, `--quiet`, `--max-warnings=<n>`, `--explain <rule>`, `--doctor` (which rules run natively, which packages can go). `bun lint --help --all` shows the rest.
 - **Inline disables** use the ESLint syntax: `// eslint-disable-next-line typescript/no-explicit-any`.
