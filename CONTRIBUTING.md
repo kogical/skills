@@ -38,7 +38,7 @@ Also update:
 - the skill table in the [README](README.md#skills), and an example prompt if one fits;
 - the skill list in [`.github/ISSUE_TEMPLATE/wrong-guidance.yml`](.github/ISSUE_TEMPLATE/wrong-guidance.yml).
 
-Run `npx skills add . --list` from the repo root to confirm the CLI finds it.
+Run `bunx skills add . --list` from the repo root to confirm the CLI finds it.
 
 ## Branding
 

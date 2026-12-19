@@ -54,7 +54,7 @@ Check before asking anything:
 - **Where to put the project.** If the current folder is an existing Roblox project, use it. If it's empty and clearly meant for this game, use it. Otherwise (a home folder, an unrelated repo), create a new folder named after the game's slug (step 2) and work there.
 - **Existing Roblox repo:** note which of `default.project.json`, `rokit.toml` / `aftman.toml` / `foreman.toml`, `wally.toml`, `.luaurc`, `selene.toml`, `stylua.toml`, `scripts/`, `AGENTS.md`, `.git` already exist. You will only add the rest.
 - **A `package.json` with `roblox-ts`:** this skill's Luau setup doesn't apply. Stop and tell the user.
-- **The machine:** the OS, and whether `git`, `rokit`, `rojo`, `gh` and `node`/`npx` are available. Note what's missing for the step 3 install list.
+- **The machine:** the OS, and whether `git`, `rokit`, `rojo`, `gh` and `bun` (for `bunx`) are available. Note what's missing for the step 3 install list.
 
 ### 2. Run the setup wizard
 

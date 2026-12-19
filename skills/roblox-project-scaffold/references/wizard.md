@@ -44,7 +44,7 @@ Tailor the recommendation to the game (see the table in `roblox-server-authority
 
 - **Platforms default:** all three. `roblox-ui-guidelines` and `roblox-input` cover the details.
 - **Git default if the user doesn't know:** yes, with a private GitHub repository.
-- **grill-me default:** yes. It needs Node.js (`npx`); add Node to the install list if it's missing, or skip grill-me if the user declines. Install with `npx skills add mattpocock/skills --skill grill-me grilling` (`grill-me` uses `grilling`, so install both). Run it after the scaffold, before the first gameplay feature.
+- **grill-me default:** yes. It needs Bun (`bunx`); add Bun to the install list if it's missing, or skip grill-me if the user declines. Install with `bunx skills add mattpocock/skills --skill grill-me grilling` (`grill-me` uses `grilling`, so install both). Run it after the scaffold, before the first gameplay feature.
 
 All installs these answers imply go into the single step 3 approval.
 

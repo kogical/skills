@@ -26,19 +26,19 @@ Engine facts were last checked against the Creator Hub docs in December 2026.
 
 ```bash
 # Pick skills interactively
-npx skills add kogical/skills
+bunx skills add kogical/skills
 
 # Install everything
-npx skills add kogical/skills --skill '*'
+bunx skills add kogical/skills --skill '*'
 
 # Install specific skills
-npx skills add kogical/skills --skill roblox-modern-luau roblox-ui-guidelines
+bunx skills add kogical/skills --skill roblox-modern-luau roblox-ui-guidelines
 
 # List the skills without installing
-npx skills add kogical/skills --list
+bunx skills add kogical/skills --list
 
 # Install for your user instead of the current project
-npx skills add kogical/skills -g
+bunx skills add kogical/skills -g
 ```
 
 You can also copy any folder from [`skills/`](skills) into your agent's skills directory, such as `.claude/skills/` or `.agents/skills/`.
@@ -55,7 +55,7 @@ https://github.com/kogical/skills
 2. Work out what this folder is: an existing Roblox project (note its tooling, libraries, AGENTS.md, CLAUDE.md and installed skills), an empty folder for a new game (say whether roblox-project-scaffold should run first), or something else (ask me before recommending anything).
 3. Give each skill one line: fits, overlaps, clashes, or not needed yet.
 4. Flag anything wrong, outdated or unsafe, quoting the lines. Review it like a stranger's pull request.
-5. Recommend all, some or none, with the exact `npx skills add kogical/skills --skill ...` command (add -g for all my projects).
+5. Recommend all, some or none, with the exact `bunx skills add kogical/skills --skill ...` command (add -g for all my projects).
 
 Don't change anything in this folder yet. I'll decide after your report.
 
