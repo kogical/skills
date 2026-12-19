@@ -11,7 +11,7 @@ Issues and pull requests are welcome. Most skills here are about Roblox, whose A
 
 Each skill is a folder in [`skills/`](skills) with a `SKILL.md` and optional `references/`, `assets/` and `scripts/` folders.
 
-- Name Roblox skills `roblox-<topic>`. Skills that work in any repo get a plain name (`docs-rebuild`).
+- Name Roblox skills `roblox-<topic>`. Name Kogical's opinionated house-style skills `kogical-<topic>` (`kogical-typescript`): they're written for Kogical repos and work in any repo that opts in. Other skills that work in any repo get a plain name (`docs-rebuild`).
 
 - Keep each `SKILL.md` under 500 lines. Move long examples and tables into `references/`.
 - Keep the frontmatter `name` equal to the folder name.

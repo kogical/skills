@@ -104,6 +104,15 @@ These work in any repo, Roblox or not.
 | [`docs-rebuild`](skills/docs-rebuild/SKILL.md) | Rebuilding sprawling or stale docs, or writing them for the first time: short topic files with a "Verified · Covers" header, an index, a writing guide, a `docs-check` script for CI, and a minimal `AGENTS.md`. |
 | [`docs-upkeep`](skills/docs-upkeep/SKILL.md) | Keeping those docs true as the code changes: finding the docs a change affects, updating them in the same commit, and re-verifying docs that `docs-check` flags as stale. |
 
+### Kogical
+
+Kogical's own house style, opinionated on purpose. They're written for Kogical repos, and work in any repo where you want the same setup.
+
+| Skill | Use it for |
+| :--- | :--- |
+| [`kogical-typescript`](skills/kogical-typescript/SKILL.md) | TypeScript on Bun: Bun as runtime, package manager, linter, formatter, type checker, test runner and AOT compiler, Bun's built-in APIs over npm packages, and strict types with no `any`. Sets up new projects and migrates existing ones, with your approval at each step. |
+| [`kogical-structure`](skills/kogical-structure/SKILL.md) | Repo layout for agents and scripts: `AGENTS.md` and `.agents/skills/` with `CLAUDE.md` and `.claude/skills` linked to them, a `justfile` that imports recipes from `scripts/just/`, TypeScript scripts in `scripts/ts/`, and which skills to install. |
+
 Each skill stands alone. Some refer to others by name (`roblox-fusion-ui` points to the two `roblox-ui-*` skills, for example), so they work best installed together.
 
 ## Example prompts
@@ -124,6 +133,9 @@ You don't name the skills. The agent loads the matching ones from what you ask:
 | "My changes aren't showing up in Studio." | `roblox-rojo` |
 | "Our docs folder is a mess. Rebuild it so agents can use it." | `docs-rebuild` |
 | "I changed the save system. Are the docs still right?" | `docs-upkeep` |
+| "Start a new TypeScript service." | `kogical-typescript`, `kogical-structure` |
+| "Move this project from Node and ESLint to Bun." | `kogical-typescript` |
+| "Set this repo up for agents and add a justfile." | `kogical-structure` |
 
 ## Libraries the skills assume
 

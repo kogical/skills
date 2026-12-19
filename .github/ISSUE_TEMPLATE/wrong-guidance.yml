@@ -16,6 +16,8 @@ body:
       options:
         - docs-rebuild
         - docs-upkeep
+        - kogical-structure
+        - kogical-typescript
         - roblox-audio
         - roblox-blink
         - roblox-character-controller
