@@ -111,7 +111,7 @@ Kogical's own house style, opinionated on purpose. They're written for Kogical r
 | Skill | Use it for |
 | :--- | :--- |
 | [`kogical-typescript`](skills/kogical-typescript/SKILL.md) | TypeScript on Bun: Bun as runtime, package manager, linter, formatter, type checker, test runner and AOT compiler, Bun's built-in APIs over npm packages, and strict types with no `any`. Sets up new projects and migrates existing ones, with your approval at each step. |
-| [`kogical-structure`](skills/kogical-structure/SKILL.md) | Repo layout for agents and scripts: `AGENTS.md` and `.agents/skills/` with `CLAUDE.md` and `.claude/skills` linked to them, a `justfile` that imports recipes from `scripts/just/`, TypeScript scripts in `scripts/ts/`, and which skills to install. |
+| [`kogical-structure`](skills/kogical-structure/SKILL.md) | Repo layout: `AGENTS.md` and `.agents/skills/` with `CLAUDE.md` and `.claude/skills` linked to them, TypeScript scripts in `scripts/ts/` wrapped by just recipes, standard `fmt`, `lint`, `test` and `ci` recipes that CI runs, setup scripts for a fresh machine, pinned tool versions, `.editorconfig`, a PR template, and which skills to install. |
 
 Each skill stands alone. Some refer to others by name (`roblox-fusion-ui` points to the two `roblox-ui-*` skills, for example), so they work best installed together.
 

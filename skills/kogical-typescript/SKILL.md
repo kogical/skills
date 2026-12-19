@@ -93,7 +93,7 @@ If Bun has no equivalent, an npm package is fine. Pick a maintained, ESM, typed 
   plugin.register<any>(handler);
   ```
 
-- **Run the checks before you call it done:** `bun check`, `bun lint`, `bun fmt --check` and `bun test`.
+- **Run the checks before you call it done:** `just fmt && just ci` in a repo with the `kogical-structure` justfile, otherwise `bun fmt`, then `bun check`, `bun lint` and `bun test`.
 
 ## New projects
 
@@ -101,18 +101,29 @@ Ask the user before scaffolding, then:
 
 1. `bun init -y` (or `bun init -y <folder>`). It writes `package.json`, `tsconfig.json`, `index.ts`, `.gitignore` and a generic `CLAUDE.md`.
 2. Delete that generic `CLAUDE.md`: this skill replaces it. Write a short `AGENTS.md` for the project instead, and apply the `kogical-structure` skill if it's installed.
-3. In `tsconfig.json`, keep what `bun init` wrote (it already sets `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride` and `verbatimModuleSyntax`), then change:
+3. Move `index.ts` to `src/index.ts`, and update `"module"` in `package.json` to match.
+4. In `tsconfig.json`, keep what `bun init` wrote (it already sets `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride` and `verbatimModuleSyntax`), then change or add:
 
    ```jsonc
-   "allowJs": false,
-   "exactOptionalPropertyTypes": true,
-   "noUnusedLocals": true,
-   "noUnusedParameters": true
+   "compilerOptions": {
+     // ...what bun init wrote, plus:
+     "allowJs": false,
+     "exactOptionalPropertyTypes": true,
+     "noImplicitReturns": true,
+     "noUnusedLocals": true,
+     "noUnusedParameters": true
+   },
+   "include": ["src/**/*.ts"]
    ```
 
-4. Set up lint and format in `bunfig.toml`. Formatting uses Prettier's defaults, so `[fmt]` stays empty:
+   The explicit `include` keeps `bun check` to the project's own code. Add other folders to it if the project has them.
+
+5. Set up lint, format and installs in `bunfig.toml`. Formatting uses Prettier's defaults, so `[fmt]` stays empty. `exact = true` makes `bun add` save exact versions instead of `^` ranges:
 
    ```toml
+   [install]
+   exact = true
+
    [lint]
    typeAware = true
 
@@ -125,56 +136,76 @@ Ask the user before scaffolding, then:
    [fmt]
    ```
 
-5. Set the scripts in `package.json` (`bun init` adds a `typecheck` script; replace it):
+6. Pin Bun in `package.json` with `"packageManager": "bun@<version>"` (the output of `bun --version`), and pin `@types/bun` to that same version instead of `latest`. Drop the `typescript` peer dependency `bun init` adds: `bun check` doesn't need it. Remove the `typecheck` script too; the checks run through just.
+7. Add the recipes to `scripts/just/ts.just`, following `kogical-structure` (it covers the root `justfile`, CI running `just ci`, and the PR checklist):
 
-   ```json
-   "scripts": {
-     "check": "bun check",
-     "lint": "bun lint",
-     "fmt": "bun fmt",
-     "test": "bun test"
-   }
+   ```just
+   # Format the TypeScript
+   [group('ts')]
+   fmt:
+       bun fmt
+
+   # Check formatting, lint, and type-check
+   [group('ts')]
+   lint:
+       bun fmt --check
+       bun lint --max-warnings=0
+       bun check
+
+   # Run the tests
+   [group('ts')]
+   test:
+       bun test
+
+   # Everything CI runs
+   [group('ts')]
+   ci: lint test
    ```
 
-   Drop the `typescript` peer dependency `bun init` adds: `bun check` doesn't need it. Pin `@types/bun` to the installed Bun version instead of `latest`.
+   CI sets Bun up with `oven-sh/setup-bun@v2` and `bun-version-file: package.json`, so it runs the pinned version. In a repo without a `justfile`, put the same commands in `package.json` scripts and run them in CI directly.
 
-6. Add CI, for example `.github/workflows/ci.yml`:
-
-   ```yaml
-   name: CI
-   on: [push, pull_request]
-   jobs:
-     check:
-       runs-on: ubuntu-latest
-       steps:
-         - uses: actions/checkout@v4
-         - uses: oven-sh/setup-bun@v2
-           with:
-             bun-version-file: package.json
-         - run: bun install --frozen-lockfile
-         - run: bun check
-         - run: bun lint
-         - run: bun fmt --check
-         - run: bun test
-   ```
-
-   For `bun-version-file` to work, set `"packageManager": "bun@<version>"` in `package.json`; otherwise use `bun-version: latest`.
-
-7. Run all four checks once, and fix anything they report.
-
-Repo scripts (release, codegen, one-off tasks) go in `scripts/ts/` and run with `bun`, called from just recipes. `kogical-structure` describes that layout.
+8. Run `just fmt && just ci` once, and fix anything it reports.
 
 Don't add git hooks unless the user asks. If they do, the pre-commit command is `bun lint --staged --fix && bun fmt --staged`.
+
+## Writing scripts
+
+Repo scripts (releases, codegen, checks, one-off tasks) are TypeScript files in `scripts/ts/src/<topic>/`, run with `bun` from just recipes. `kogical-structure` describes the layout. Write them like this:
+
+- **Usage lives in the header.** Start each script with `#!/usr/bin/env bun`, then a comment block that says what it does and how to call it. `--help` prints that block, through a `usage(import.meta.path)` helper, so the usage text is never written twice:
+
+  ```ts
+  #!/usr/bin/env bun
+  // Bump the version in package.json, commit, and tag it.
+  //
+  //   bump.ts <patch|minor|major|X.Y.Z> [--dry-run]
+  import { parseArgs } from "node:util";
+  import { die, usage } from "../lib/cli.ts";
+  ```
+
+- **Testable shape.** Put the logic in exported functions without side effects, and run the entry point only under `if (import.meta.main)`. Tests go in a `*.test.ts` file next to the script, and import those functions.
+- **Fail clearly.** `die("message")` prints `error: message` to stderr and exits 1. Usage errors exit 2. `need(["git", "gh"])` checks that the tools a script calls are installed before it starts.
+- **Portable by default**, even in a repo that only targets Linux, because the language makes it free:
+  - build paths with `path.join()` and `path.resolve()`, never with `/` in a string;
+  - use `os.homedir()` and `os.tmpdir()`, not `~` or `/tmp`;
+  - add `.exe` on Windows with an `exe()` helper when you call a built binary;
+  - branch on `process.platform` where behaviour really differs;
+  - guard scripts that drive Linux-only tools with `linuxOnly("what")`, so they stop with a clear message elsewhere;
+  - don't pass GNU-only flags (`sed -i`, `cp --reflink`) to other programs; do it in TypeScript instead.
+
+[references/cli.ts](references/cli.ts) has these helpers (`ROOT`, `usage`, `die`, `need`, `exe`, `linuxOnly`), ready to copy into `scripts/ts/src/lib/cli.ts`.
 
 ## Migrating an existing project
 
 The skill moves projects onto Bun, but only with the user's go-ahead:
 
-1. **Survey.** Find what the project uses now: package manager and lockfile, runtime, linter, formatter, type checker, test runner, bundler, and npm packages from the replacement table. Run `bun lint --doctor` and `bun fmt --doctor`: they show which rules and files Bun handles natively and which packages could go.
+1. **Survey.** Find what the project uses now: the Bun version it pins (`packageManager`, CI), package manager and lockfile, runtime, linter, formatter, type checker, test runner, bundler, and npm packages from the replacement table. Run `bun lint --doctor` and `bun fmt --doctor`: they show which config they picked up, which rules and files Bun handles natively, and which packages can go. Look for docs that describe the old tools too.
 2. **Propose a plan**, as a table: current tool, Bun replacement, packages to remove, known gaps (`bun lint` runs JavaScript plugin rules as JavaScript, and `bun test` doesn't read `vitest.config.ts`).
 3. **Wait for approval** of the whole plan. The user may approve only part of it.
-4. **One tool per commit.** Swap one tool, remove its packages and config, update the scripts and CI, then run every check. Commit, then move to the next tool.
-5. **Stop and ask** when the output changes: new lint errors, files `bun fmt` would reformat, type errors `tsc` didn't report, or tests that fail under `bun test`. Don't bulk-fix or reformat the whole codebase without a yes.
+4. **Bump the pin first**, if the project pins a Bun older than 1.5: `packageManager`, `@types/bun`, and any version in CI. Run every check on the new version before swapping tools.
+5. **One tool per commit.** Swap one tool, remove its packages, update the recipes or scripts, CI and docs, then run every check. Commit, then move to the next tool. For example, from oxlint: `bunx oxlint --deny-warnings` becomes `bun lint --max-warnings=0`, and `oxlint` and `oxlint-tsgolint` come out of `package.json`.
+6. **Keep the project's settings.** `bun lint` reads `.oxlintrc.json`, `oxlint.config.ts`, `eslint.config.*` and `.eslintrc.*` as they are (an oxlint `"options": { "typeAware": true }` carries over), and `bun fmt` reads Prettier and oxfmt configs. A migration changes the tools, not the rules or the style. Moving the config into `bunfig.toml`, or to this skill's defaults, is a separate change to offer afterwards.
+7. **Stop and ask** when the output changes: new lint errors, files `bun fmt` would reformat, type errors `tsc` didn't report, or tests that fail under `bun test`. Don't bulk-fix or reformat the whole codebase without a yes.
 
 Once the toolchain is done, offer to bring the tsconfig and lint rules up to the [new-project](#new-projects) defaults, and to replace npm packages with Bun built-ins. Ask for each one separately.
 
