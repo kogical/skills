@@ -6,10 +6,10 @@ description: >-
   a root justfile importing recipes from scripts/just/ with standard fmt, lint,
   test and ci recipes that CI runs, a Bun package of TypeScript scripts in
   scripts/ts/, setup scripts for a fresh machine, pinned tool versions,
-  .editorconfig, a PR template, and which skills to suggest. Use when setting
-  up a new Kogical repo, when a repo is missing any of these, when adding a
-  task runner, repo scripts or CI, or whenever the user points at this skill
-  in any other repo.
+  .editorconfig, a PR template, GitHub branch auto-delete on merge, and which
+  skills to suggest. Use when setting up a new Kogical repo, when a repo is
+  missing any of these, when adding a task runner, repo scripts or CI, or
+  whenever the user points at this skill in any other repo.
 license: MIT
 compatibility: >-
   Needs git and a filesystem with symlinks (Windows needs Developer Mode or
@@ -17,7 +17,7 @@ compatibility: >-
   TypeScript scripts.
 metadata:
   author: kogical
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Kogical repo structure
@@ -212,6 +212,16 @@ Add `.github/pull_request_template.md` with a checklist that repeats the `AGENTS
 - [ ] Docs updated for any change they describe
 - [ ] No secrets or build output committed
 ```
+
+## GitHub repository settings
+
+Turn on **Automatically delete head branches** on GitHub so merged PR branches don't accumulate on `origin` (ask the user before changing remote settings):
+
+```bash
+gh api -X PATCH repos/<owner>/<repo> -F delete_branch_on_merge=true
+```
+
+Pair that with `git config --global fetch.prune true` locally so `git fetch` and `git pull` drop deleted remote tracking refs automatically.
 
 ## Skills to suggest
 
