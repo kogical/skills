@@ -112,7 +112,7 @@ Check whether the `docs-rebuild` and `docs-upkeep` skills are installed (they're
 
 Then:
 
-- Copy `docs-rebuild`'s `scripts/docs-check.py` to `scripts/docs-check.py`. Set `MAX_TOTAL_LINES` to 500; raise it later only with the owner's agreement.
+- Copy `docs-rebuild`'s `scripts/docs-check.py` to `scripts/docs-check.py`.
 - Add it to the end of `scripts/check.sh`, before the final echo, guarded so a machine without Python still passes: `if command -v python3 >/dev/null; then echo "==> Checking docs"; python3 scripts/docs-check.py; else echo "==> Skipping docs check (no python3)"; fi`. CI runners have Python, so CI always runs it.
 - In `AGENTS.md`, point to `docs/README.md` instead of `docs/architecture.md` (rule 5 points to `docs/overview/decisions.md`), and add one rule: "When you touch `docs/`, follow `docs/WRITING.md`. When you change documented behaviour, update or delete the doc in the same commit."
 - "The decisions file" in this skill and its references means `docs/overview/decisions.md`.

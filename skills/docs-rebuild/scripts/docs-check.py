@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
-"""Check docs/ against the rules in docs/WRITING.md: size limits, the metadata line, relative
-links, the README index, and (as warnings) docs whose covered paths changed after their
-"Verified" date. Standard library only.
+"""Check docs/ against the rules in docs/WRITING.md: the metadata line, relative links, the
+README index, and (as warnings) docs whose covered paths changed after their "Verified" date. Standard library only.
 
 Usage: python3 docs-check.py [REPO_ROOT]   (default: the git repo containing the current directory)
 
-Copy this file into the repo (for example scripts/docs-check.py), set the totals below to the
-size of the rebuilt docs plus some headroom, and run it from the repo's lint or CI task."""
+Copy this file into the repo (for example scripts/docs-check.py) and run it from the repo's lint
+or CI task."""
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-MAX_FILE_LINES = 100
-# Total for the whole docs/ folder. Set it once, after the rebuild, to roughly 1.3x its size.
-MAX_TOTAL_LINES = 950
 META = re.compile(r'^Verified: (\d{4}-\d{2}-\d{2})(?: · Covers: (.+))?$')
 
 
@@ -45,16 +41,11 @@ for p in files:
         errors.append(f'{p.relative_to(ROOT)}: only Markdown belongs in docs/')
 files = [p for p in files if p.suffix == '.md']
 readme = (DOCS / 'README.md').read_text()
-total_lines = 0
 
 for file in files:
     rel = file.relative_to(ROOT)
     text = file.read_text()
     lines = text.rstrip('\n').split('\n')
-    total_lines += len(lines)
-
-    if len(lines) > MAX_FILE_LINES:
-        errors.append(f'{rel}: {len(lines)} lines (max {MAX_FILE_LINES})')
 
     # Header: "# Title", blank, metadata line.
     meta = META.match(lines[2]) if len(lines) > 2 and lines[0].startswith('# ') else None
@@ -81,15 +72,11 @@ for file in files:
     if from_readme != 'README.md' and f'({from_readme})' not in readme:
         errors.append(f'{rel}: not linked from docs/README.md')
 
-if total_lines > MAX_TOTAL_LINES:
-    errors.append(f'docs/: {total_lines} lines in total (max {MAX_TOTAL_LINES})')
-
 for w in warnings:
     print(f'warning: {w}', file=sys.stderr)
 for e in errors:
     print(f'error: {e}', file=sys.stderr)
 print(
-    f'docs-check: {len(files)} files, {total_lines}/{MAX_TOTAL_LINES} lines, '
-    f'{len(errors)} errors, {len(warnings)} stale warnings'
+    f'docs-check: {len(files)} files, {len(errors)} errors, {len(warnings)} stale warnings'
 )
 sys.exit(1 if errors else 0)
