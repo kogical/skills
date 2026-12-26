@@ -2,18 +2,18 @@
 name: roblox-modern-luau
 description: >-
   Coding standards for modern Roblox Luau: --!strict with the New Type Solver,
-  const bindings, native string requires, safe casting, Result types, and legacy
-  APIs with their modern replacements. Use when writing, refactoring or
-  reviewing any .luau file in a Roblox project, or when the user asks to
-  "modernize this script", "fix type errors", "make this strict" or "clean up
-  this module".
+  const bindings, if const and while const, native string requires, safe
+  casting, Result types, and legacy APIs with their modern replacements. Use
+  when writing, refactoring or reviewing any .luau file in a Roblox project, or
+  when the user asks to "modernize this script", "fix type errors", "make this
+  strict" or "clean up this module".
 license: MIT
 compatibility: >-
   Roblox projects written in Luau with luau-lsp and the New Type Solver
   (LuauSolverV2).
 metadata:
   author: kogical
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Modern Roblox Luau
@@ -38,6 +38,11 @@ Order every module top to bottom:
 ## Syntax and naming
 
 - **`const` over `local`.** Use `const` for every binding that is never reassigned: services, requires, constants, the module table, and ordinary locals inside functions. Use `const function` for private helpers. Use `local` only for variables that are reassigned. `const` says a binding won't be reassigned; it does not make it a constant in the naming sense (see below). `const` is new syntax: if the project's luau-lsp, StyLua or selene version can't parse it, or the project uses `local` throughout, keep using `local`.
+- **`if const` for "get it, then check it".** Bind and check in one line: `if const humanoid = character:FindFirstChildOfClass("Humanoid") then`. It also works in `elseif`, in `if` expressions (`const name = if const player = findPlayer() then player.Name else "Unknown"`) and in loops (`while const job = table.remove(jobs) do`). Use `local` instead only if the body reassigns the binding.
+  - The body runs when the value is truthy, so `false` skips it as well as `nil`. The type is narrowed inside.
+  - The name exists only inside that branch, not in `else` or after `end`. For an early return, keep the two lines: `const x = f()`, then `if not x then return end`. Don't nest three `if const` where early returns read better.
+  - One name and one value only: no `if const ok, result = pcall(f) then`, and no second condition after the binding.
+  - It is new syntax too ([live since December 2026](https://devforum.roblox.com/t/beta-if-local-statements-and-expressions/4918297)). Check that every tool that reads the file can parse it, including test runners such as Lune, and check `while const` separately: tools often learned `if const` first.
 - **Native string requires.** Use `@game/...`, `@self/...`, `./...` and `../...` instead of `script.Parent` chains. Don't invent new `.luaurc` aliases (`@shared`, `@packages`); if the project already uses aliases that its tooling resolves, keep using them.
 - **Names:**
   - Files, ModuleScripts and types: `PascalCase` (`PlayerDataService.luau`, `EnemyConfig`)
@@ -67,6 +72,8 @@ Apply these to code you write or are asked to change. Libraries named below are 
 | Instead of | Write |
 | :--- | :--- |
 | `local x = ...` that is never reassigned, `local function` | `const x = ...`, `const function foo()` |
+| `local x = f()` followed by `if x then`, with `x` used only inside | `if const x = f() then` |
+| `while true do` with `if not x then break end` | `while const x = f() do` |
 | `require(game.ReplicatedStorage.Shared.Types)` | `require("@game/ReplicatedStorage/Shared/Types")`, `./`, `@self/` |
 | `wait()`, `spawn()`, `delay()` | `task.wait()`, `task.spawn()`, `task.delay()`, `task.cancel()` |
 | Deprecated non-`Async` engine methods (`LoadCharacter`, `Teleport`) | The `*Async` versions (`LoadCharacterAsync`, `TeleportAsync`) |
